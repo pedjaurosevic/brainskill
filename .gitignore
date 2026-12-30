@@ -15,3 +15,4 @@ benchmark_results*.jsonl
 .ruff_cache/
 .venv/
 results/
+!data/*.jsonl

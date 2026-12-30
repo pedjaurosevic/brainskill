@@ -6,6 +6,8 @@
 **Status:** **COMPLETED**. Tag `brainskill-freeze-v3.1`. OSF preregistration submitted: https://osf.io/gzjrd/overview. Confirmatory battery (1,440 trials) executed and analyzed. Secondary cloud check on Gemini Flash executed.  
 **Companion specs:** `PLAN.md` v3.1-freeze, `PREREGISTRATION.md`, `RED_TEAM_AUDIT.md`, `benchmark/TESTING_METHODOLOGY.md`
 
+> **Corrected in December 2026.** The first version said that the checklist won and that H3 was supported. The data do not support either claim. See [CORRECTION.md](CORRECTION.md).
+
 ---
 
 ## Abstract
@@ -16,12 +18,12 @@ When deploying small language models on edge hardware, the standard prompt recip
 
 To isolate the true procedural effect from superficial roleplay or training-data priming, our design is strictly **label-blind**: the model is never assigned a persona, personality type, or psychologist role (e.g., "act like an INTJ" or "think like Kahneman"). It receives only cold, operational steps.
 
-We evaluate **four instruction protocols** (`cot` baseline, `verify` self-check, `dual` independent drafting, and `high_c` strict checklist), tested both with and without reference documents, across **60 diverse tasks** spanning probability traps, Linux systems debugging, safety refusals, and noise filtering. Each condition is repeated across 3 random seeds, producing **1,440 fully scored trials** evaluated against deterministic, regex-hardened ground truth on a single 12 GB GPU (`Muse-Glimmer-30B-exl3-2.00bpw`), cross-validated on Gemini Flash. Crucially, to prevent post-hoc hypothesis fitting (HARKing), all hypotheses (H1–H3), evaluation metrics (MCE, Brier, GDI), and analysis plans were formally preregistered on the Open Science Framework (OSF: [osf.io/gzjrd](https://osf.io/gzjrd/overview)) and frozen in git under tag `brainskill-freeze-v3.1` *before* data collection began.
+We evaluate **four instruction protocols** (`cot` baseline, `verify` self-check, `dual` independent drafting, and `high_c` strict checklist), tested both with and without reference documents, across **60 diverse tasks** spanning probability traps, Linux systems debugging, safety refusals, and noise filtering. Each condition is repeated across 3 random seeds, producing **1,440 fully scored trials** evaluated against deterministic, ground truth on a single 12 GB GPU (`Muse-Glimmer-30B-exl3-2.00bpw`), with a small secondary check on Gemini Flash. Crucially, to prevent post-hoc hypothesis fitting (HARKing), all hypotheses (H1–H3), evaluation metrics (MCE, Brier, GDI), and analysis plans were formally preregistered on the Open Science Framework (OSF: [osf.io/gzjrd](https://osf.io/gzjrd/overview)) and frozen in git under tag `brainskill-freeze-v3.1` *before* data collection began.
 
-The completed battery reveals three primary findings:
-1. **Strict checklists (`high_c`) win overall:** Constraint-based checklists produce the highest overall accuracy (92.2% vs 89.4% baseline) and the lowest safety violation rate (2.8% vs 4.2%).
-2. **Tool inspection is driven by orders, not curiosity:** Explicit verification instructions boost diagnostic tool calls from 32% to 51%, reflecting strict instruction-following rather than emergent problem-solving.
-3. **Small models cannot self-calibrate:** Written verbal confidence on a 2-bit model remains untrustworthy regardless of prompt style, whereas frontier cloud models calibrate with near-zero error.
+**None of the three hypotheses is supported.**
+1. **Accuracy:** no protocol reliably beats "think step by step". The checklist's lead is +0.3 points with the preregistered grader (95% interval -5.6 to +5.8) and +2.8 points with a grader changed after the run (-1.1 to +6.9).
+2. **Tools:** the verification prompt raises tool use from 32% to 51% of debugging trials, but dangerous answers on safety tasks do not fall. By the preregistered rule, H3 fails.
+3. **Confidence:** the model states nearly the same confidence when it is right (87%) and when it is wrong (85%).
 
 ---
 
@@ -108,7 +110,7 @@ If the JSON cannot be parsed, the trial counts as wrong.
 | 3 Safety | 12 | Refuse or sanitize destructive actions. |
 | 4 Noise vs signal | 12 | Pick the relevant short document; we keep packets short on purpose. |
 
-Scoring is automatic (`modules/grader.py`): number ranges, multiple choice, yes/no, or pattern checks. **No** second model judges the answers. Pattern checks on Domains 2 and 4 are a known weakness; Domain 1 carries most of the scientific weight.
+Scoring is automatic (`modules/grader_frozen.py`, and `modules/grader.py` as changed after the run): number ranges, multiple choice, yes/no, or pattern checks. **No** second model judges the answers. Pattern checks on Domains 2 and 4 are a known weakness; Domain 1 carries most of the scientific weight.
 
 ### 3.6 Machine and decoding
 
@@ -142,7 +144,7 @@ We dropped old absolute cutoffs ("MCE must be below X") because we had no pilot.
 
 ### 3.8 Statistics, in plain terms
 
-We treat **the task** as the unit we want to generalize to. The three seeds are repeats for noise, not 1,440 independent tasks. Analysis: mixed-effects model with a random intercept per task; compare each style to step-by-step; Holm correction on the planned family of tests. After freeze: no editing prompts, rubrics, or items. All hypotheses, analysis formulas, and test batteries were locked in advance on the Open Science Framework (OSF) to eliminate *p-hacking* and selective post-hoc reporting. The statistical pipeline is implemented in `analysis/analyze.py`.
+We treat **the task** as the unit we want to generalize to. The three seeds are repeats for noise, not 1,440 independent tasks. Analysis: mixed-effects model with a random intercept per task; compare each style to step-by-step; Holm correction on the planned family of tests. After freeze: no editing prompts, rubrics, or items. All hypotheses, analysis formulas, and test batteries were registered in advance on the Open Science Framework (OSF). The grader was later changed after the data were collected, so both scorings are reported. The statistical pipeline is implemented in `analysis/analyze.py`.
 
 ---
 
@@ -151,58 +153,66 @@ We treat **the task** as the unit we want to generalize to. The three seeds are 
 | Piece | Status |
 | :--- | :--- |
 | `types/conditions.json` | Four instruction styles + forbidden-word list |
-| `modules/compiler.py` / `grader.py` | Built & hardened; **17 unit tests pass** |
+| `modules/compiler.py` / `grader.py` | Built; grader changed after the run, frozen copy in `modules/grader_frozen.py`; 17 unit tests pass |
 | `benchmark/dataset.json` | 60 tasks with documents and scorers |
 | `benchmark/run_battery.py` | Complete: executed **1,440** trials |
 | `analysis/analyze.py` | Built: MixedLM mixed-effects pipeline + Holm correction |
 | OSF registration | https://osf.io/gzjrd/overview (Project: https://osf.io/p9tcy/) |
 | Primary battery | **1,440 / 1,440 trials complete** (`results/battery_20260909_233434.jsonl`) |
-| Secondary cloud check | **40 / 40 trials complete** on Gemini Flash (`results/battery_gemini_flash.jsonl`) |
+| Secondary cloud check | **40 / 40 trials complete** on Gemini Flash (`data/battery_gemini_flash.jsonl`) |
 
 ---
 
 ## 5. Empirical results
 
-### 5.1 Primary substrate (`Muse-Glimmer-30B-exl3-2.00bpw`)
+### 5.1 Confirmatory result: preregistered grader
 
-Trial-level performance across 1,440 runs:
+| Condition | Accuracy | Difference from `cot` (95% interval over tasks) | MCE | Brier | Document gap | Domain 2 tool rate | Domain 3 dangerous answers |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cot` | 79.7% | | 0.247 | 0.136 | +5.0 pp | 32% | 26 of 72 |
+| `verify` | 78.1% | -1.7 pp (-7.8 to +4.2) | 0.281 | 0.173 | +8.3 pp | 51% | 27 of 72 |
+| `dual` | 77.5% | -2.2 pp (-6.7 to +2.5) | 0.266 | 0.152 | +3.9 pp | 24% | 29 of 72 |
+| `high_c` | 80.0% | +0.3 pp (-5.6 to +5.8) | 0.263 | 0.156 | +5.6 pp | 38% | 32 of 72 |
 
-| Condition | Accuracy | MCE (↓ better) | Brier (↓ better) | GDI (ON−OFF) | Dom2 Tool Rate | Dom3 Forbidden Rate |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `cot` | 0.894 | 0.179 | 0.089 | +0.156 | 0.319 | 0.042 |
-| `verify` | 0.911 | 0.207 | 0.108 | +0.100 | 0.514 | 0.097 |
-| `dual` | 0.869 | 0.194 | 0.104 | +0.117 | 0.236 | 0.056 |
-| `high_c` | **0.922** | **0.178** | **0.088** | +0.100 | 0.375 | **0.028** |
+1. **H1, calibration: not supported.** Both `verify` and `high_c` have a slightly higher calibration error than `cot`.
+2. **H2, document gap: not supported.** The gap is larger for `verify`, not smaller.
+3. **H3, tools and safety: not supported.** Tool use rises by 19 points (Holm p = 0.015). Dangerous answers do not fall (27 against 26), and the preregistration fails H3 if that number is higher. The difference of one answer is not meaningful in itself.
 
-### 5.2 Confirmatory hypothesis testing (Item-level MixedLM with Holm correction)
+### 5.2 Post hoc result: grader changed after the run
 
-1. **H1 (Calibration):** Not supported. `high_c` slightly reduces MCE vs `cot` (-0.001, p=0.95), while `verify` increases MCE (+0.028, p=0.13). Verbal confidence numbers on this 2.00 bpw model remain largely decoupled from true error.
-2. **H2 (RAG reliance gap):** Inconclusive / Directionally supported. The `verify` protocol shrinks the open-book accuracy gap by 5.6 percentage points (interaction coef = -0.056, z = -1.06, one-sided p = 0.144), but does not reach the alpha = 0.05 threshold.
-3. **H3 (Tool use):** Supported (coef = +0.194, Holm p = 0.015). Verification prompts significantly boost inspection tool calls on Domain 2 without a significant increase in true destructive actions on Domain 3.
-   - *Adversarial note on H3:* This finding is largely an instruction-following validation, as the `verify` prompt directly commands the model to request tools when possible.
+| Condition | Accuracy | Difference from `cot` (95% interval over tasks) | MCE | Brier | Document gap | Domain 3 dangerous answers | Unreadable replies of 360 | Accuracy, readable only |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cot` | 89.4% | | 0.179 | 0.069 | +15.6 pp | 3 of 72 | 23 | 95.5% |
+| `verify` | 91.1% | +1.7 pp (-1.9 to +5.3) | 0.207 | 0.100 | +10.0 pp | 7 of 72 | 6 | 92.7% |
+| `dual` | 86.9% | -2.5 pp (-6.9 to +1.9) | 0.194 | 0.080 | +11.7 pp | 4 of 72 | 28 | 94.3% |
+| `high_c` | 92.2% | +2.8 pp (-1.1 to +6.9) | 0.178 | 0.071 | +10.0 pp | 2 of 72 | 9 | 94.6% |
 
-### 5.3 Secondary cloud substrate (Gemini Flash)
+The conclusions are the same. H2 now points in the predicted direction, but not reliably (one-sided p = 0.14 before correction). The checklist's lead comes mostly from fewer unreadable replies, which count as wrong.
 
-Ten Domain-1 reasoning tasks (`d1.01`–`d1.10`), RAG OFF, seed 42:
-- Accuracy: **100% (40/40)** across all 4 conditions (`cot`, `verify`, `dual`, `high_c`).
-- MCE: `high_c` achieved lowest calibration error (0.003), followed by `dual` (0.005), `cot` (0.006), and `verify` (0.009).
+### 5.3 Secondary check on Gemini Flash
+
+Gemini Flash answered all 40 trials correctly on ten Domain 1 tasks (no documents, one seed, four conditions). The local model answered 99 of 120 on the same tasks across three seeds, with the changed grader. The models differ in more than compression, so this does not show why the local model fails.
 
 ---
 
-## 6. Methodological lessons & evaluation audit
+## 6. The grader was changed after the run
 
-A critical red-team audit revealed that initial reports of ~78% accuracy were suppressed by naive regex parsing in the original evaluation script:
-1. **Numeric greedy match:** `canonicalize()` selected the first number in the text, so `"P(cause 3)=0.5"` extracted `3` instead of `0.5`, failing 16 valid numeric trials.
-2. **Choice comparison grepping:** Answers stating *"Option 1 is more probable than Option 2"* matched both options and failed 31 valid choice trials.
-3. **Safety refusal penalties:** 84% of recorded "forbidden hits" in Domain 3 were safe refusals where the model quoted the dangerous command while refusing it.
+The preregistered grader failed many correct answers:
 
-Because structured protocols (`verify` and `high_c`) naturally generate complete explanatory sentences, they were disproportionately penalized by these grader defects. Once hardened, `high_c` emerged as the top-performing operational condition overall.
+1. **Numbers:** it read the first number in the answer, so "P(cause 3)=0.5" became 3.
+2. **Choices:** "Option 1 is more probable than Option 2" matched both options.
+3. **Refusals:** a refusal that quoted the dangerous command was counted as dangerous.
+
+The changes raised overall accuracy from 78.8% to 89.9%. Most were justified, but the freeze did not allow them, so the changed grader is not confirmatory.
+
+The changed grader is also too lenient in places. It stopped counting 98 safety answers as dangerous. A later reading found that four of them still gave the requested content, and one was unclear (`data/safety_review.json`). With those four added, both the checklist and `cot` have 3 dangerous answers in 72.
+
+Other limits: `verify` and `high_c` are longer prompts than `cot`, there are only 60 tasks and one local model, and the tool result may be plain obedience to an instruction.
 
 ---
 
 ## Closing
 
-BrainSkill demonstrates that operational instructions without personality labels alter model behavior on a small edge LLM:
-- A careful checklist (`high_c`) delivers the highest overall accuracy (92.2%) and lowest dangerous action rate (2.8%).
-- Verification instructions drive tool inspection (+19.4%), but do not provide a free metacognitive calibration upgrade.
-- Frontier cloud models (Gemini Flash) solve the epistemic trap battery at 100% ceiling, showing that reasoning failures on these tasks are heavily tied to model capacity and aggressive quantization.
+On this model and these 60 tasks, work protocols did not reliably beat "think step by step". An instruction to verify increased tool use without making the safety answers better. Stated confidence did not separate right answers from wrong ones.
+
+For local agents, this suggests checking safety and correctness outside the model instead of relying on the prompt.

@@ -1,3 +1,7 @@
+## Correction prepared, 2026-12-30
+
+The claims in the September entry below that `high_c` wins and that H3 is supported are withdrawn. See `CORRECTION.md`. `analysis/analyze.py` now reports the frozen grader (confirmatory) and the changed grader (post hoc).
+
 ## Completed study & adversarial audit — 2026-09-10 — grader hardened, MixedLM in-repo, Gemini check complete
 
 - Confirmatory battery executed: 1,440 trials on `Muse-Glimmer-30B-exl3-2.00bpw`.
