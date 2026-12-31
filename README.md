@@ -64,6 +64,6 @@ curl -L -o results/battery_20260909_233434.jsonl https://github.com/pedjaurosevi
 
 Do **not** commit real inference host/port. Use `.env` locally (see `.env.example`).
 
-## License note
+## License
 
-Code and docs in this repository: see repository license settings / OSF project license (CC0 on OSF registration metadata).
+MIT, see [LICENSE](LICENSE). The OSF registration is separately marked CC0 1.0.
